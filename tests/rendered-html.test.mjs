@@ -241,16 +241,23 @@ test("successful forms store submissions in the background and honour recipient 
       assert.equal(inserts.at(-1).values[2], "angel");
       assert.ok(Array.isArray(JSON.parse(inserts.at(-1).values[5])));
       if (kind === "visit") {
-        assert.deepEqual(sheetRows.at(-1).values[0].slice(1), ["Test parent", "family@example.invalid", "Angel", "3", "Not provided", "'020 7946 0123"]);
+        assert.deepEqual(sheetRows.at(-1).values[0].slice(1), ["Test parent", "family@example.invalid", "Angel", "3", "Not provided", "'020 7946 0123", "'Test child"]);
+        assert.match(emails.at(-2).text, /Child's name: Test child/);
+        assert.match(emails.at(-1).text, /Child's name: Test child/);
+        assert.ok(JSON.parse(inserts.at(-1).values[5]).some(([label, value]) => label === "Child's name" && value === "Test child"));
         assert.match(emails.at(-2).text, /Phone number: 020 7946 0123/);
         assert.match(emails.at(-1).html, /020 7946 0123/);
         assert.ok(JSON.parse(inserts.at(-1).values[5]).some(([label, value]) => label === "Phone number" && value === "020 7946 0123"));
       }
       assert.deepEqual(emails.at(-2).bcc, ["copy@example.invalid", "angel@example.invalid"]);
     }
+    for (const childName of [undefined, "   ", "a".repeat(201)]) {
+      const response = await render("/api/forms/visit", "http://localhost", bindings, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ location: "Angel", email: "family@example.invalid", name: "Test parent", phone: "020 7946 0123", childName, childAge: "3", turnstileToken: "test" }) });
+      assert.equal(response.status, 400);
+    }
     bindings.DB.prepare = () => { throw new Error("Storage unavailable"); };
     const background = [];
-    const response = await render("/api/forms/visit", "http://localhost", bindings, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ location: "Angel", email: "family@example.invalid", name: "Test parent", phone: "020 7946 0123", childAge: "3", turnstileToken: "test" }) }, background);
+    const response = await render("/api/forms/visit", "http://localhost", bindings, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ location: "Angel", email: "family@example.invalid", name: "Test parent", phone: "020 7946 0123", childName: "Test child", childAge: "3", turnstileToken: "test" }) }, background);
     assert.equal(response.status, 200);
     await Promise.all(background);
     assert.deepEqual(emails.at(-2).bcc, ["legacy@example.invalid"]);

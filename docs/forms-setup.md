@@ -109,3 +109,5 @@ Delete the downloaded JSON key file once `GOOGLE_PRIVATE_KEY` is stored.
 - [ ] Register, Abbey Road
 - [ ] Replying to a nursery notification goes to the parent's address
 - [ ] Check the confirmation emails don't land in spam (if they do, recheck Resend's DNS records, including DMARC)
+
+Visit requests require the child’s name. It is included in staff notifications, parent confirmations and the /admin submission details. Both visit tabs append this as column H (Child's name); existing columns A–G and historical rows are unchanged.
