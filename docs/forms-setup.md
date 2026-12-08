@@ -111,3 +111,5 @@ Delete the downloaded JSON key file once `GOOGLE_PRIVATE_KEY` is stored.
 - [ ] Check the confirmation emails don't land in spam (if they do, recheck Resend's DNS records, including DMARC)
 
 Visit requests require the child’s name. It is included in staff notifications, parent confirmations and the /admin submission details. Both visit tabs append this as column H (Child's name); existing columns A–G and historical rows are unchanged.
+
+Staff can manage extra notification recipients at `/admin#recipients`, including copies for all nurseries or a single nursery. These lists apply to visits, registrations and careers applications. Primary nursery recipients remain fixed; saving empty lists disables extra copies. Changes are validated and recorded in the admin audit log.

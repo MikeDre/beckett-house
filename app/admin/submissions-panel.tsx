@@ -1,11 +1,21 @@
 "use client";
 import CareerEmailTemplateSection from "./career-email-template";
-import { useCallback, useState } from "react";
-import { SubmissionsSection } from "./sections";
+import { useCallback, useEffect, useState } from "react";
+import { RecipientsSection, SubmissionsSection } from "./sections";
 import { useResource, Icon, Loading, ErrorState } from "./ui";
 import { STUDIO_URL } from "../../lib/sanity/config";
+import type { Notifications } from "../../lib/site-data";
 import "./admin.css";
 export default function SubmissionsPanel() {
+  const recipients = useResource<Notifications>("notifications");
+  const [recipientsDirty, setRecipientsDirty] = useState(false);
+  const onRecipientsDirty = useCallback((_section: string, dirty: boolean) => setRecipientsDirty(dirty), []);
+  useEffect(() => {
+    if (!recipientsDirty) return;
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ""; };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [recipientsDirty]);
   const me = useResource<{ email: string }>("me");
   const [notice, setNotice] = useState<{
     kind: "success" | "error";
@@ -29,6 +39,7 @@ export default function SubmissionsPanel() {
               <Icon name="inbox" />
               <span>Submissions</span>
             </a>
+            <a href="#recipients"><Icon name="mail"/><span>Notification recipients</span></a>
             <a href="#email-template"><Icon name="mail"/><span>Email template</span></a>
             <a href={STUDIO_URL} target="_blank" rel="noopener noreferrer">
               <Icon name="pages" />
@@ -90,7 +101,7 @@ export default function SubmissionsPanel() {
           ) : me.error ? (
             <ErrorState message={me.error} retry={me.reload} />
           ) : (
-            <><SubmissionsSection notify={notify} active /><CareerEmailTemplateSection/></>
+            <><SubmissionsSection notify={notify} active /><section id="recipients" aria-labelledby="recipients-heading" style={{marginTop:"2rem", scrollMarginTop:"2rem"}}><h2 id="recipients-heading">Notification recipients</h2><p>Manage who receives copies of visit requests, registrations and job applications.</p>{recipients.loading ? <Loading label="Loading notification recipients…"/> : recipients.error ? <ErrorState message={recipients.error} retry={recipients.reload}/> : recipients.data ? <RecipientsSection initial={recipients.data} notify={notify} onDirty={onRecipientsDirty}/> : null}</section><CareerEmailTemplateSection/></>
           )}
         </main>
       </div>
